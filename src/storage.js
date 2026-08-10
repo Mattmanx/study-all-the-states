@@ -1,7 +1,7 @@
 // History persistence. Pure helpers are separated from localStorage access
 // so they can be tested headlessly.
 (function () {
-  var STORAGE_KEY = 'margo-states-quiz-v1';
+  var STORAGE_KEY = 'states-quiz-v1';
   var VERSION = 1;
   var MAX_ATTEMPTS = 50;
   var POINTS_PER_STATE = 2;

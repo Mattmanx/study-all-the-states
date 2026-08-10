@@ -591,7 +591,7 @@ git commit -m "feat: add spelling-aware answer matcher with tests"
 - Consumes: nothing. Independent of Tasks 1 and 2.
 - Produces:
 ```js
-globalThis.STORAGE_KEY = 'margo-states-quiz-v1';
+globalThis.STORAGE_KEY = 'states-quiz-v1';
 globalThis.parseHistory = function (raw) {}      // String|null -> Array of attempts
 globalThis.appendAttempt = function (history, attempt) {}  // -> new Array, capped at 50
 globalThis.troubleSpots = function (history, limit) {}
@@ -665,7 +665,7 @@ Create `src/storage.js`:
 // History persistence. Pure helpers are separated from localStorage access
 // so they can be tested headlessly.
 (function () {
-  var STORAGE_KEY = 'margo-states-quiz-v1';
+  var STORAGE_KEY = 'states-quiz-v1';
   var VERSION = 1;
   var MAX_ATTEMPTS = 50;
   var POINTS_PER_STATE = 2;
@@ -1461,7 +1461,7 @@ In the browser console, drive a complete 50-state run. The engine advances on a 
 
 Expected: `done, score = 100`.
 
-Then confirm on the page: results screen reads `100 out of 100 (100%)`, "States to review" says nothing to review, and the attempts table has one row. In the console, `localStorage.getItem('margo-states-quiz-v1')` returns JSON containing one attempt.
+Then confirm on the page: results screen reads `100 out of 100 (100%)`, "States to review" says nothing to review, and the attempts table has one row. In the console, `localStorage.getItem('states-quiz-v1')` returns JSON containing one attempt.
 
 Finally, reload the page, run the driver again, and confirm the attempts table now shows **two** rows — that proves persistence survives a reload, which is the whole point of the history feature.
 

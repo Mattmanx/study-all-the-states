@@ -1,7 +1,7 @@
 # US States Map Quiz — Design
 
 **Date:** 2026-08-09
-**Purpose:** A study tool that quizzes Margo on naming all 50 US states from an unlabeled map, ahead of a social studies test this week.
+**Purpose:** A study tool that quizzes a student on naming all 50 US states from an unlabeled map, ahead of a social studies test this week.
 
 ## Goal
 
@@ -93,7 +93,7 @@ Blank input is always `wrong`.
 
 ## Storage
 
-localStorage key `margo-states-quiz-v1`, holding a JSON object:
+localStorage key `states-quiz-v1`, holding a JSON object:
 
 ```json
 {
