@@ -89,9 +89,28 @@
     return null;
   }
 
+  // Traditional written short forms ("Penn.", "Mass."). Like postal codes,
+  // these are a wrong FORMAT rather than a wrong answer, so they re-prompt
+  // without costing a try. Deliberately excludes ambiguous ones: "Miss."
+  // could be Mississippi or Missouri, "Ala."/"Alas." are too close to call,
+  // and crediting the wrong state would be worse than not recognizing it.
+  var SHORT_FORMS = {
+    penn: 'Pennsylvania', penna: 'Pennsylvania',
+    mass: 'Massachusetts', conn: 'Connecticut', wash: 'Washington',
+    cal: 'California', calif: 'California', fla: 'Florida',
+    tenn: 'Tennessee', mich: 'Michigan', minn: 'Minnesota',
+    wis: 'Wisconsin', wisc: 'Wisconsin', ariz: 'Arizona',
+    colo: 'Colorado', okla: 'Oklahoma', oreg: 'Oregon',
+    nebr: 'Nebraska', mont: 'Montana', wyo: 'Wyoming',
+    kans: 'Kansas', nev: 'Nevada'
+  };
+
   function abbrevFor(norm) {
     var key = norm.replace(/\s+/g, '').toUpperCase();
-    return Object.prototype.hasOwnProperty.call(ABBR, key) ? ABBR[key] : null;
+    if (Object.prototype.hasOwnProperty.call(ABBR, key)) return ABBR[key];
+    var short = norm.replace(/\s+/g, '');
+    return Object.prototype.hasOwnProperty.call(SHORT_FORMS, short)
+      ? SHORT_FORMS[short] : null;
   }
 
   function matchAnswer(input, targetName) {

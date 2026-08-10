@@ -27,8 +27,11 @@ Two rules worth knowing:
   and it says *"Right state, but check the spelling"* and gives you another
   try. Once you've shown you know the state, that state is worth at least
   1 point no matter what happens next.
-- **Typing an abbreviation doesn't cost a try.** "PA" gets you *"Write out
-  the full state name"* and you still have both attempts.
+- **Typing an abbreviation doesn't cost a try.** "PA" — or a written short
+  form like "Penn." or "Mass." — gets you *"Write out the full state name"*
+  and you still have both attempts. Ambiguous ones are deliberately left
+  out: "Miss." could be Mississippi or Missouri, and guessing wrong would
+  be worse than not recognizing it.
 
 The order is random every time. At the end you get your score, the states
 to review with their correct spellings, your past attempts, and the states

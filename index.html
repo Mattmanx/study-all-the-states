@@ -200,9 +200,28 @@ globalThis.MAP_DATA = {"viewBox":"-69.6 1 1038.7 617.6","states":[{"name":"Alaba
     return null;
   }
 
+  // Traditional written short forms ("Penn.", "Mass."). Like postal codes,
+  // these are a wrong FORMAT rather than a wrong answer, so they re-prompt
+  // without costing a try. Deliberately excludes ambiguous ones: "Miss."
+  // could be Mississippi or Missouri, "Ala."/"Alas." are too close to call,
+  // and crediting the wrong state would be worse than not recognizing it.
+  var SHORT_FORMS = {
+    penn: 'Pennsylvania', penna: 'Pennsylvania',
+    mass: 'Massachusetts', conn: 'Connecticut', wash: 'Washington',
+    cal: 'California', calif: 'California', fla: 'Florida',
+    tenn: 'Tennessee', mich: 'Michigan', minn: 'Minnesota',
+    wis: 'Wisconsin', wisc: 'Wisconsin', ariz: 'Arizona',
+    colo: 'Colorado', okla: 'Oklahoma', oreg: 'Oregon',
+    nebr: 'Nebraska', mont: 'Montana', wyo: 'Wyoming',
+    kans: 'Kansas', nev: 'Nevada'
+  };
+
   function abbrevFor(norm) {
     var key = norm.replace(/\s+/g, '').toUpperCase();
-    return Object.prototype.hasOwnProperty.call(ABBR, key) ? ABBR[key] : null;
+    if (Object.prototype.hasOwnProperty.call(ABBR, key)) return ABBR[key];
+    var short = norm.replace(/\s+/g, '');
+    return Object.prototype.hasOwnProperty.call(SHORT_FORMS, short)
+      ? SHORT_FORMS[short] : null;
   }
 
   function matchAnswer(input, targetName) {
@@ -414,6 +433,9 @@ globalThis.MAP_DATA = {"viewBox":"-69.6 1 1038.7 617.6","states":[{"name":"Alaba
 
   function buildMap() {
     var svg = el('map');
+    // "Try again" calls start() again, so clear first -- otherwise each
+    // restart stacks another 50 paths on top of the previous set.
+    svg.textContent = '';
     svg.setAttribute('viewBox', MAP_DATA.viewBox);
     var paths = {};
     MAP_DATA.states.forEach(function (s) {

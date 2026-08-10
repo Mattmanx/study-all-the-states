@@ -97,11 +97,24 @@ for (var i = 0; i < STATE_NAMES.length; i++) {
 for (var a = 0; a < STATE_NAMES.length; a++) {
   for (var b = 0; b < STATE_NAMES.length; b++) {
     if (a === b) continue;
-    var got = matchAnswer(STATE_NAMES[a], STATE_NAMES[b]);
-    if (got !== 'wrong') {
-      check('cross ' + STATE_NAMES[a] + ' vs ' + STATE_NAMES[b], got, 'wrong');
-    }
+    check('cross ' + STATE_NAMES[a] + ' vs ' + STATE_NAMES[b],
+          matchAnswer(STATE_NAMES[a], STATE_NAMES[b]), 'wrong');
   }
 }
+
+// --- another state's postal code is wrong, not a re-prompt.
+// Only the TARGET's abbreviation earns a free re-prompt; a different
+// state's code is a real wrong answer and must consume a try.
+check('other postal code', matchAnswer('PA', 'Ohio'), 'wrong');
+check('other postal code 2', matchAnswer('tx', 'Maine'), 'wrong');
+
+// --- written short forms re-prompt like postal codes (spec: "Penn.")
+check('short form penn', matchAnswer('Penn.', 'Pennsylvania'), 'abbreviation');
+check('short form mass', matchAnswer('Mass', 'Massachusetts'), 'abbreviation');
+check('short form calif', matchAnswer('Calif.', 'California'), 'abbreviation');
+check('short form wash', matchAnswer('Wash.', 'Washington'), 'abbreviation');
+check('other short form', matchAnswer('Penn.', 'Ohio'), 'wrong');
+// Ambiguous short forms stay unrecognized rather than guess a state.
+check('ambiguous miss', matchAnswer('Miss.', 'Mississippi'), 'wrong');
 
 done('matcher');

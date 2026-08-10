@@ -21,7 +21,12 @@ for (var i = 0; i < 60; i++) { h = appendAttempt(h, attempt('d' + i, i)); }
 check('capped', h.length, 50);
 check('kept newest', h[h.length - 1].date, 'd59');
 check('dropped oldest', h[0].date, 'd10');
-check('does not mutate input', appendAttempt([], attempt('a', 1)).length, 1);
+// Genuinely check that the input array is left alone: assert on the ORIGINAL
+// after appending, not on the returned copy (which is 1 either way).
+var original = [attempt('keep', 1)];
+appendAttempt(original, attempt('added', 2));
+check('does not mutate input', original.length, 1);
+check('does not mutate input contents', original[0].date, 'keep');
 
 // --- troubleSpots aggregates missed points across attempts
 var hist = [

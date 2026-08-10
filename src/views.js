@@ -14,6 +14,9 @@
 
   function buildMap() {
     var svg = el('map');
+    // "Try again" calls start() again, so clear first -- otherwise each
+    // restart stacks another 50 paths on top of the previous set.
+    svg.textContent = '';
     svg.setAttribute('viewBox', MAP_DATA.viewBox);
     var paths = {};
     MAP_DATA.states.forEach(function (s) {
