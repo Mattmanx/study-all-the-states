@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That State</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main id="quiz-screen">
+  <svg id="map" role="img" aria-label="Map of the United States"></svg>
+  <p id="progress"></p>
+  <form id="answer-form" autocomplete="off">
+    <input id="answer" type="text" placeholder="Type the state name"
+           spellcheck="false" autocomplete="off" autocorrect="off"
+           autocapitalize="off" aria-label="State name">
+    <button type="submit">Enter</button>
+  </form>
+  <p id="feedback" aria-live="polite"></p>
+  <p id="score"></p>
+</main>
+
+<main id="results-screen" hidden>
+  <h1>All done!</h1>
+  <p id="final-score"></p>
+  <section>
+    <h2>States to review</h2>
+    <ul id="review-list"></ul>
+  </section>
+  <section>
+    <h2>Trouble spots</h2>
+    <ul id="trouble-list"></ul>
+  </section>
+  <section>
+    <h2>Your attempts</h2>
+    <table id="history-table"></table>
+  </section>
+  <button id="restart" type="button">Try again</button>
+</main>
+
+<script>{{JS}}</script>
+</body>
+</html>
