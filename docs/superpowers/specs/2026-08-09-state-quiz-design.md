@@ -9,7 +9,8 @@ Show an unlabeled US map. Highlight one state at a time in random order. She typ
 
 ## Constraints
 
-- **Single self-contained `index.html`.** Embedded SVG, CSS, and JS. No build step, no server, no network. Double-click to open; works offline.
+- **Single self-contained `index.html` as the deliverable.** Embedded SVG, CSS, and JS. No server, no network at runtime. Double-click to open; works offline.
+- **Source lives in `src/`, assembled by `python3 tools/build.py`.** The map geometry is ~105 KB, so hand-editing one large file is fragile. Source files stay small and focused; the built `index.html` is committed alongside them, so the tool runs whether or not Python is present. No build step is needed to *use* it.
 - **No dependencies.** Nothing from a CDN, so the file cannot rot.
 - **The browser must not leak answers.** The answer input sets `spellcheck="false"`, `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`. Without this the browser red-underlines her misspellings or autocorrects them, which defeats the entire spelling mechanic.
 - 50 states only. No DC, no territories.
@@ -18,16 +19,19 @@ Show an unlabeled US map. Highlight one state at a time in random order. She typ
 
 One HTML file, organized into independent units with narrow interfaces so each can be understood and changed alone.
 
-| Unit | Responsibility | Interface |
+| File | Responsibility | Interface |
 | --- | --- | --- |
-| `STATES` | Static data: the 50 states, each with `name`, SVG path `id`, and `callout` anchor point | Read-only array |
-| `matchAnswer(input, targetState)` | Pure classification of typed text | Returns `'exact' \| 'close' \| 'abbreviation' \| 'wrong'` |
-| `MapView` | Renders the map, highlights one state, draws the leader line | `highlight(stateId)`, `clear()` |
-| `QuizEngine` | Sequence, try counting, scoring | `start()`, `submit(text)`, emits per-question results |
-| `History` | localStorage read/write | `load()`, `save(attempt)` |
-| `ResultsView` | Renders final score, review list, attempts table, trouble spots | `render(attempt, history)` |
+| `src/map-data.js` | **Generated.** The 50 states: `name`, `abbr`, SVG path `d`, marker dot, leader-line endpoint, plus the map `viewBox` | Read-only `MAP_DATA` |
+| `src/matcher.js` | Pure classification of typed text | `matchAnswer(input, targetName)` → `'exact' \| 'close' \| 'abbreviation' \| 'wrong'` |
+| `src/quiz.js` | Sequence, try counting, scoring | `QuizEngine.submit(text)` → outcome object. No DOM access. |
+| `src/storage.js` | localStorage read/write, trouble-spot aggregation | `loadHistory()`, `saveAttempt()`, `troubleSpots()` |
+| `src/views.js` | All DOM: map rendering, highlight, leader line, results screen | `MapView`, `ResultsView` |
+| `tools/build_map.py` | TopoJSON → `src/map-data.js` | Run once; re-run only to change geometry |
+| `tools/build.py` | `src/*` → `index.html` | Run after any source change |
 
-`matchAnswer` is a pure function with no DOM or state access. It is the piece most likely to need tuning, and it is testable in isolation.
+`matcher.js`, `quiz.js`, and `storage.js` are pure and DOM-free, which is what makes them unit-testable headlessly (see Testing). `views.js` is the only file that touches the DOM. The two riskiest pieces — fuzzy matching and the scoring table — are therefore fully covered by tests.
+
+**Map geometry source:** `us-atlas@3/states-albers-10m.json`, public domain, derived from US Census cartographic boundaries. This is the *Albers-projected* variant, already in a ~975×610 pixel space, so no projection math is needed — coordinates go straight into `d` attributes. It contains 51 geometries; DC (FIPS `11`) is filtered out to leave exactly 50. Fetched once at build time and cached in `tools/`.
 
 ## Data flow
 
@@ -73,7 +77,8 @@ Blank input is always `wrong`.
 ### Quiz screen
 
 - Map fills the upper area. The target state is filled with the highlight color; every other state stays neutral with visible borders.
-- A leader line runs from the highlighted state to a marker in open space outside the map, so tiny states (RI, DE, CT, NJ, MD) are unmistakable. Each state's `callout` anchor and label side are part of the static `STATES` data, not computed at runtime.
+- A leader line runs from a marker dot on the highlighted state out to the map's edge, so tiny states (RI, DE, CT, NJ, MD) are unmistakable. **Every state gets this same treatment, large or small.** Only one state is lit at a time, so exactly one leader line is ever on screen — and because the treatment is uniform, the presence of a line reveals nothing about the answer. Restricting lines to small states would narrow the answer to "one of eight small eastern states" before she thinks.
+- Marker dots are computed by `tools/build_map.py` as a pole of inaccessibility — the point furthest inside the state's largest polygon — so the dot lands inside Michigan's mitten, inside Florida's peninsula, and inside Maryland rather than in the ocean or a neighboring state. A small override table in the build script handles any state whose computed dot looks wrong.
 - Below the map: progress (`State 7 of 50`), the answer input, and a feedback line that shows the coaching message for the current state.
 - Bottom: running score, `12 / 14 points`.
 - Enter submits. Focus returns to the input after every submission.
@@ -113,13 +118,23 @@ Per-state results are stored on every attempt because "trouble spots" is compute
 
 ## Testing
 
-`matchAnswer` carries the real risk, so it gets a test table run in-page from a `?test=1` query flag, printing pass/fail to the console. Cases must include:
+`matchAnswer` and the scoring table carry the real risk, so both are pure, DOM-free modules with headless unit tests.
+
+**Test runner:** `jsc` (JavaScriptCore), which ships with macOS at
+`/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc`.
+It runs modern JS, provides `load()`, and exits non-zero on an uncaught throw — a real red/green cycle with no node and no install. `tests/run.sh` runs every test file.
+
+`matchAnswer` cases must include:
 
 - Exact matches for all 50 names, case and whitespace variations.
 - Misspellings that must classify as `close`: `Massachusets`, `Conneticut`, `Pensylvania`, `Missisippi`, `Callifornia`.
 - Pairs that must classify as `wrong`, never `close`: Virginia/West Virginia, Kansas/Arkansas, the Dakotas, the Carolinas, Iowa/Ohio, Missouri/Mississippi, New Hampshire/New Jersey/New Mexico/New York.
 - Abbreviations: `PA`, `ca`, `N.Y.`.
 - Blank and whitespace-only input.
+
+`QuizEngine` cases must cover **every row of the scoring table** plus the two derived rules: the 1-point floor after a try-1 misspelling, and an abbreviation not consuming a try.
+
+`storage.js` cases must cover: empty/absent storage, corrupt JSON, wrong version, the 50-attempt cap, and trouble-spot aggregation across multiple attempts.
 
 Manual verification: all 50 states highlight correctly with a legible callout, a full 50-state run completes, history persists across a reload, and the browser never underlines or autocorrects the answer input.
 
