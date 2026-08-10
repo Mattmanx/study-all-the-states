@@ -24,7 +24,7 @@
     });
     // Callout layer is drawn last so it sits above every state.
     var leader = svgEl('line', { class: 'leader', x1: 0, y1: 0, x2: 0, y2: 0 });
-    var dot = svgEl('circle', { class: 'dot', cx: 0, cy: 0, r: 4 });
+    var dot = svgEl('circle', { class: 'dot', cx: 0, cy: 0, r: 9 });
     leader.setAttribute('visibility', 'hidden');
     dot.setAttribute('visibility', 'hidden');
     svg.appendChild(leader);

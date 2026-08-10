@@ -15,11 +15,34 @@ body {
   color: var(--ink); background: var(--bg);
   max-width: 960px; margin-inline: auto;
 }
-#map { width: 100%; height: auto; display: block; }
-#map .state { fill: var(--land); stroke: #ffffff; stroke-width: 1; }
-#map .state.lit { fill: var(--lit); }
-#map .leader { stroke: var(--ink); stroke-width: 2; fill: none; }
-#map .dot { fill: var(--ink); }
+/* Cap the map's height so the answer box and the running score always stay
+   on screen with it -- she should never have to scroll to see her score.
+   A viewport-relative cap keeps that true on a small laptop or an iPad.
+   (A flex column does NOT work here: an SVG uses its intrinsic height as
+   its flex basis and pushes the score off-screen instead of shrinking.) */
+#map {
+  width: 100%; height: auto; display: block;
+  max-height: min(62vh, 560px);
+}
+/* Borders must read clearly: she identifies a state by its shape and its
+   neighbours, the same way the printed classroom map works.
+   non-scaling-stroke keeps them exactly 1px however the map is scaled. */
+#map .state {
+  fill: var(--land); stroke: #7d8ca3; stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+#map .state.lit { fill: var(--lit); stroke: #9a5b00; }
+#map .leader {
+  stroke: var(--ink); stroke-width: 2; fill: none;
+  vector-effect: non-scaling-stroke;
+}
+/* A hollow ring, not a filled dot: on a tiny state like Rhode Island a
+   filled marker is larger than the state and hides the very thing she is
+   being asked to name. The ring encircles it instead. */
+#map .dot {
+  fill: none; stroke: var(--ink); stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
 #progress { color: var(--muted); margin: .5rem 0 .25rem; }
 #answer-form { display: flex; gap: .5rem; }
 #answer {
